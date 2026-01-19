@@ -1,0 +1,143 @@
+-- Services
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+
+-- Variables
+local player = Players.LocalPlayer
+local character = player.Character
+local humanoid = character:FindFirstChild("Humanoid")
+local rootPart = character:FindFirstChild("HumanoidRootPart")
+
+-- Aimbot
+local aimbotEnabled = false
+local function aimbot()
+    if aimbotEnabled then
+        local closestMob = nil
+        local closestDistance = math.huge
+        for i, v in pairs(Workspace:GetChildren()) do
+            if v:FindFirstChild("Humanoid") and v.Humanoid.Health > 0 then
+                local distance = (v.HumanoidRootPart.Position - rootPart.Position).Magnitude
+                if distance < closestDistance then
+                    closestDistance = distance
+                    closestMob = v
+                end
+            end
+        end
+        if closestMob then
+            Workspace.CurrentCamera.CFrame = CFrame.new(Workspace.CurrentCamera.CFrame.Position, closestMob.HumanoidRootPart.Position)
+        end
+    end
+end
+
+-- Auto Level
+local autoLevelEnabled = false
+local function autoLevel()
+    if autoLevelEnabled then
+        local level = player:FindFirstChild("Level")
+        if level then
+            if level.Value < 2550 then
+                ReplicatedStorage:FindFirstChild("LevelUp"):FireServer()
+            end
+        end
+    end
+end
+
+-- Auto Nearest Mobs
+local autoMobEnabled = false
+local function autoMob()
+    if autoMobEnabled then
+        local closestMob = nil
+        local closestDistance = math.huge
+        for i, v in pairs(Workspace:GetChildren()) do
+            if v:FindFirstChild("Humanoid") and v.Humanoid.Health > 0 then
+                local distance = (v.HumanoidRootPart.Position - rootPart.Position).Magnitude
+                if distance < closestDistance then
+                    closestDistance = distance
+                    closestMob = v
+                end
+            end
+        end
+        if closestMob then
+            rootPart.CFrame = CFrame.new(closestMob.HumanoidRootPart.Position)
+        end
+    end
+end
+
+-- Speed and Jump Power
+local speed = 16
+local jumpPower = 50
+local function updateSpeed()
+    humanoid.WalkSpeed = speed
+end
+local function updateJumpPower()
+    humanoid.JumpPower = jumpPower
+end
+
+-- UI
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Parent = game.CoreGui
+local Frame = Instance.new("Frame")
+Frame.Parent = ScreenGui
+Frame.Size = UDim2.new(0, 200, 0, 200)
+Frame.Position = UDim2.new(0, 0, 0, 0)
+Frame.BackgroundColor3 = Color3.new(1, 1, 1)
+
+local AimbotButton = Instance.new("TextButton")
+AimbotButton.Parent = Frame
+AimbotButton.Size = UDim2.new(0, 100, 0, 50)
+AimbotButton.Position = UDim2.new(0, 0, 0, 0)
+AimbotButton.Text = "Aimbot: Off"
+AimbotButton.MouseButton1Click:Connect(function()
+    aimbotEnabled = not aimbotEnabled
+    AimbotButton.Text = "Aimbot: " .. (aimbotEnabled and "On" or "Off")
+end)
+
+local AutoLevelButton = Instance.new("TextButton")
+AutoLevelButton.Parent = Frame
+AutoLevelButton.Size = UDim2.new(0, 100, 0, 50)
+AutoLevelButton.Position = UDim2.new(0, 0, 0, 50)
+AutoLevelButton.Text = "Auto Level: Off"
+AutoLevelButton.MouseButton1Click:Connect(function()
+    autoLevelEnabled = not autoLevelEnabled
+    AutoLevelButton.Text = "Auto Level: " .. (autoLevelEnabled and "On" or "Off")
+end)
+
+local AutoMobButton = Instance.new("TextButton")
+AutoMobButton.Parent = Frame
+AutoMobButton.Size = UDim2.new(0, 100, 0, 50)
+AutoMobButton.Position = UDim2.new(0, 0, 0, 100)
+AutoMobButton.Text = "Auto Mob: Off"
+AutoMobButton.MouseButton1Click:Connect(function()
+    autoMobEnabled = not autoMobEnabled
+    AutoMobButton.Text = "Auto Mob: " .. (autoMobEnabled and "On" or "Off")
+end)
+
+local SpeedInput = Instance.new("TextBox")
+SpeedInput.Parent = Frame
+SpeedInput.Size = UDim2.new(0, 100, 0, 50)
+SpeedInput.Position = UDim2.new(0, 0, 0, 150)
+SpeedInput.Text = "Speed: " .. speed
+SpeedInput:GetPropertyChangedSignal("Text"):Connect(function()
+    speed = tonumber(SpeedInput.Text:match("%d+")) or speed
+    updateSpeed()
+end)
+
+local JumpPowerInput = Instance.new("TextBox")
+JumpPowerInput.Parent = Frame
+JumpPowerInput.Size = UDim2.new(0, 100, 0, 50)
+JumpPowerInput.Position = UDim2.new(0, 0, 0, 200)
+JumpPowerInput.Text = "Jump Power: " .. jumpPower
+JumpPowerInput:GetPropertyChangedSignal("Text"):Connect(function()
+    jumpPower = tonumber(JumpPowerInput.Text:match("%d+")) or jumpPower
+    updateJumpPower()
+end)
+
+-- Run scripts
+while true do
+    aimbot()
+    autoLevel()
+    autoMob()
+    wait(0.1)
+end
